@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Macronutrientes - Desafio Deserto</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 900px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 0.95em;
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+        }
+
+        .form-section h2 {
+            color: #333;
+            font-size: 1.3em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+
+        input[type="number"],
+        input[type="text"],
+        select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input[type="number"]:focus,
+        input[type="text"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        input[type="radio"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .radio-option label {
+            margin: 0;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .btn-calculate,
+        .btn-download-diet {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 20px;
+        }
+
+        .btn-calculate:hover,
+        .btn-download-diet:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-calculate:active,
+        .btn-download-diet:active {
+            transform: translateY(0);
+        }
+
+        .btn-download-diet {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        }
+
+        .btn-download-diet:hover {
+            box-shadow: 0 10px 25px rgba(40, 167, 69, 0.4);
+        }
+
+        .results {
+            display: none;
+            margin-top: 30px;
+            padding: 30px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+        }
+
+        .results.show {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .results h2 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 1.5em;
+        }
+
+        .result-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .result-card h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-label {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .result-value {
+            color: #667eea;
+            font-weight: 700;
+            font-size: 1.1em;
+        }
+
+        .macro-distribution {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .macro-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .macro-card h4 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 0.9em;
+            text-transform: uppercase;
+        }
+
+        .macro-card .amount {
+            color: #667eea;
+            font-size: 1.8em;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .macro-card .calories {
+            color: #999;
+            font-size: 0.85em;
+        }
+
+        .info-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 5px;
+        }
+
+        .info-box p {
+            color: #856404;
+            font-size: 0.9em;
+            line-height: 1.6;
+        }
+
+        .diet-content {
+            display: none;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .diet-content.show {
+            display: block;
+        }
+
+        .diet-header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .diet-header h2 {
+            color: #667eea;
+            font-size: 1.8em;
+            margin-bottom: 5px;
+        }
+
+        .diet-header h3 {
+            color: #764ba2;
+            font-size: 1.2em;
+            margin-bottom: 10px;
+        }
+
+        .diet-meta {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .diet-meta p {
+            margin: 5px 0;
+            color: #333;
+            font-size: 0.95em;
+        }
+
+        .meal-section {
+            margin-bottom: 25px;
+            page-break-inside: avoid;
+        }
+
+        .meal-title {
+            color: #667eea;
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .meal-item {
+            margin: 8px 0;
+            padding-left: 15px;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .observations {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .observations h4 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+
+        .observations ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .observations li {
+            color: #856404;
+            margin: 5px 0;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .observations li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            font-weight: bold;
+        }
+
+        .btn-share {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 10px 5px;
+            transition: all 0.3s;
+        }
+
+        .btn-share:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-share:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .share-buttons {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .loading-msg {
+            display: none;
+            text-align: center;
+            color: #667eea;
+            font-weight: 600;
+            margin: 10px 0;
+        }
+
+        .loading-msg.show {
+            display: block;
+        }
+
+        .share-link-section {
+            background: #e7f3ff;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .share-link-section h4 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .link-container {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .link-input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            font-size: 0.9em;
+            background: white;
+        }
+
+        .btn-copy-link {
+            padding: 12px 25px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-copy-link:hover {
+            background: #5568d3;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .container {
+                box-shadow: none;
+                padding: 20px;
+            }
+            .btn-share, .share-buttons, .share-link-section {
+                display: none;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+            }
+
+            .header h1 {
+                font-size: 1.5em;
+            }
+
+            .radio-group {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .macro-distribution {
+                grid-template-columns: 1fr;
+            }
+
+            .btn-share {
+                width: 100%;
+                margin: 5px 0;
+            }
+
+            .link-container {
+                flex-direction: column;
+            }
+
+            .link-input {
+                width: 100%;
+            }
+
+            .btn-copy-link {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏜️ Calculadora de Macronutrientes</h1>
+            <p>Desafio Deserto 2026 - Personalize sua nutrição</p>
+        </div>
+
+        <form id="macroForm">
+            <div class="form-section">
+                <h2>Informações Pessoais</h2>
+
+                <div class="form-group">
+                    <label for="name">Nome:</label>
+                    <input type="text" id="name" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Sexo:</label>
+                    <div class="radio-group">
+                        <div class="radio-option">
+                            <input type="radio" id="male" name="gender" value="male" required>
+                            <label for="male">Masculino</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="female" name="gender" value="female" required>
+                            <label for="female">Feminino</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="age">Idade (anos):</label>
+                    <input type="number" id="age" min="15" max="100" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="weight">Peso atual (kg):</label>
+                    <input type="number" id="weight" step="0.1" min="30" max="300" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="height">Altura (cm):</label>
+                    <input type="number" id="height" min="100" max="250" required>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2>Nível de Atividade Física</h2>
+
+                <div class="form-group">
+                    <label for="activity">Selecione seu nível:</label>
+                    <select id="activity" required>
+                        <option value="">Escolha uma opção</option>
+                        <option value="1.2">Sedentário (pouco ou nenhum exercício)</option>
+                        <option value="1.375">Levemente ativo (exercício leve 1-3 dias/semana)</option>
+                        <option value="1.55">Moderadamente ativo (exercício moderado 3-5 dias/semana)</option>
+                        <option value="1.725">Muito ativo (exercício intenso 6-7 dias/semana)</option>
+                        <option value="1.9">Extremamente ativo (exercício muito intenso, trabalho físico)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2>Objetivo do Desafio</h2>
+
+                <div class="form-group">
+                    <label>Qual seu objetivo principal?</label>
+                    <div class="radio-group">
+                        <div class="radio-option">
+                            <input type="radio" id="loss" name="goal" value="loss" required>
+                            <label for="loss">Emagrecimento</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="gain" name="goal" value="gain" required>
+                            <label for="gain">Ganho de massa magra</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="maintain" name="goal" value="maintain" required>
+                            <label for="maintain">Manutenção</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-calculate">Calcular Macronutrientes</button>
+        </form>
+
+        <div id="results" class="results">
+            <h2>Seus Resultados Personalizados</h2>
+
+            <div class="result-card">
+                <h3>📊 Dados Calculados</h3>
+                <div class="result-item">
+                    <span class="result-label">Taxa Metabólica Basal (TMB):</span>
+                    <span class="result-value" id="bmr">-</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Gasto Energético Total (GET):</span>
+                    <span class="result-value" id="tdee">-</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Calorias Diárias Recomendadas:</span>
+                    <span class="result-value" id="targetCalories">-</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Hidratação Diária Mínima:</span>
+                    <span class="result-value" id="water">-</span>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <h3>🍽️ Distribuição de Macronutrientes</h3>
+                <div class="macro-distribution">
+                    <div class="macro-card">
+                        <h4>Proteínas</h4>
+                        <div class="amount" id="proteinGrams">-</div>
+                        <div class="calories" id="proteinCals">- kcal</div>
+                    </div>
+                    <div class="macro-card">
+                        <h4>Carboidratos</h4>
+                        <div class="amount" id="carbGrams">-</div>
+                        <div class="calories" id="carbCals">- kcal</div>
+                    </div>
+                    <div class="macro-card">
+                        <h4>Gorduras</h4>
+                        <div class="amount" id="fatGrams">-</div>
+                        <div class="calories" id="fatCals">- kcal</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-box">
+                <p><strong>💡 Lembre-se:</strong> Estes valores são calculados com base nas suas informações e objetivo. Durante o Desafio Deserto, consuma apenas alimentos naturais: carnes, ovos, verduras, legumes, frutas, tubérculos e grãos integrais. Evite todos os industrializados!</p>
+            </div>
+
+            <div class="share-link-section">
+                <h4>🔗 Compartilhe esta Calculadora</h4>
+                <p style="color: #666; margin-bottom: 10px;">Copie o link abaixo e envie para seus amigos participarem do desafio!</p>
+                <div class="link-container">
+                    <input type="text" class="link-input" id="shareLink" readonly value="">
+                    <button class="btn-copy-link" onclick="copyShareLink()">📋 Copiar Link</button>
+                </div>
+            </div>
+
+            <button class="btn-download-diet" id="btnGenerateDiet">📋 Gerar Minha Dieta</button>
+        </div>
+
+        <div id="dietContent" class="diet-content">
+            <!-- A dieta será gerada aqui -->
+        </div>
+    </div>
+
+    <script>
+        let calculatedData = {};
+        let userName = '';
+
+        // Preencher o link de compartilhamento
+        window.addEventListener('load', function() {
+            const shareLink = document.getElementById('shareLink');
+            shareLink.value = window.location.href;
+        });
+
+        function copyShareLink() {
+            const shareLink = document.getElementById('shareLink');
+            shareLink.select();
+            shareLink.setSelectionRange(0, 99999);
+
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(shareLink.value).then(() => {
+                    alert('✅ Link copiado! Compartilhe com seus amigos no WhatsApp, Instagram ou Email.');
+                }).catch(() => {
+                    document.execCommand('copy');
+                    alert('✅ Link copiado! Compartilhe com seus amigos no WhatsApp, Instagram ou Email.');
+                });
+            } else {
+                document.execCommand('copy');
+                alert('✅ Link copiado! Compartilhe com seus amigos no WhatsApp, Instagram ou Email.');
+            }
+        }
+
+        document.getElementById('macroForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            userName = document.getElementById('name').value;
+            const gender = document.querySelector('input[name="gender"]:checked').value;
+            const age = parseInt(document.getElementById('age').value);
+            const weight = parseFloat(document.getElementById('weight').value);
+            const height = parseInt(document.getElementById('height').value);
+            const activity = parseFloat(document.getElementById('activity').value);
+            const goal = document.querySelector('input[name="goal"]:checked').value;
+
+            let bmr;
+            if (gender === 'male') {
+                bmr = (10 * weight) + (6.25 * height) - (5 * age) + 5;
+            } else {
+                bmr = (10 * weight) + (6.25 * height) - (5 * age) - 161;
+            }
+
+            const tdee = bmr * activity;
+
+            let targetCalories;
+            let proteinMultiplier;
+            let fatMultiplier;
+
+            switch(goal) {
+                case 'loss':
+                    targetCalories = tdee - 400;
+                    proteinMultiplier = 2.2;
+                    fatMultiplier = 0.9;
+                    break;
+                case 'gain':
+                    targetCalories = tdee + 250;
+                    proteinMultiplier = 2.0;
+                    fatMultiplier = 1.0;
+                    break;
+                case 'maintain':
+                    targetCalories = tdee;
+                    proteinMultiplier = 1.8;
+                    fatMultiplier = 0.9;
+                    break;
+            }
+
+            const proteinGrams = Math.round(weight * proteinMultiplier);
+            const proteinCals = proteinGrams * 4;
+
+            const fatGrams = Math.round(weight * fatMultiplier);
+            const fatCals = fatGrams * 9;
+
+            const remainingCals = targetCalories - proteinCals - fatCals;
+            const carbGrams = Math.round(remainingCals / 4);
+            const carbCals = carbGrams * 4;
+
+            const waterMl = Math.round(weight * 35);
+            const waterLiters = (waterMl / 1000).toFixed(1);
+
+            calculatedData = {
+                targetCalories: Math.round(targetCalories),
+                proteinGrams,
+                carbGrams,
+                fatGrams,
+                waterLiters,
+                goal
+            };
+
+            document.getElementById('bmr').textContent = Math.round(bmr) + ' kcal';
+            document.getElementById('tdee').textContent = Math.round(tdee) + ' kcal';
+            document.getElementById('targetCalories').textContent = Math.round(targetCalories) + ' kcal';
+            document.getElementById('water').textContent = waterLiters + ' litros (' + waterMl + ' ml)';
+
+            document.getElementById('proteinGrams').textContent = proteinGrams + 'g';
+            document.getElementById('proteinCals').textContent = proteinCals + ' kcal';
+
+            document.getElementById('carbGrams').textContent = carbGrams + 'g';
+            document.getElementById('carbCals').textContent = carbCals + ' kcal';
+
+            document.getElementById('fatGrams').textContent = fatGrams + 'g';
+            document.getElementById('fatCals').textContent = fatCals + ' kcal';
+
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.classList.add('show');
+            resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+
+        document.getElementById('btnGenerateDiet').addEventListener('click', function() {
+            generateDiet();
+        });
+
+        function generateDiet() {
+            const { targetCalories, proteinGrams, carbGrams, fatGrams, waterLiters } = calculatedData;
+            const factor = targetCalories / 2000;
+
+            const dietHTML = `
+                <div id="pdfContent">
+                    <div class="diet-header">
+                        <h2>🏜️ DESAFIO DESERTO 2026</h2>
+                        <h3>Dieta Diária Personalizada</h3>
+                    </div>
+
+                    <div class="diet-meta">
+                        <p><strong>Nome:</strong> ${userName}</p>
+                        <p><strong>Meta Diária:</strong> ${targetCalories} kcal</p>
+                        <p><strong>Proteínas:</strong> ${proteinGrams}g | <strong>Carboidratos:</strong> ${carbGrams}g | <strong>Gorduras:</strong> ${fatGrams}g</p>
+                        <p><strong>Hidratação:</strong> ${waterLiters} litros</p>
+                    </div>
+
+                    <div class="meal-section">
+                        <div class="meal-title">Pré-treino (corrida ou musculação)</div>
+                        <div class="meal-item">• Banana prata: ${Math.round(1 * factor)} ou ${Math.round(2 * factor)} unidades (conforme intensidade do treino)</div>
+                        <div class="meal-item">• Café preto sem açúcar</div>
+                    </div>
+
+                    <div class="meal-section">
+                        <div class="meal-title">Café da manhã</div>
+                        <div class="meal-item">• Tapioca: ${Math.round(100 * factor)}g  OU  Batata doce: ${Math.round(130 * factor)}g  OU  Batata inglesa: ${Math.round(130 * factor)}g  OU  Mandioca: ${Math.round(110 * factor)}g</div>
+                        <div class="meal-item">• Ovos: ${Math.round(3 * factor)} unidades</div>
+                        <div class="meal-item">• Requeijão light: ${Math.round(20 * factor)}g</div>
+                        <div class="meal-item">• Mussarela: ${Math.round(15 * factor)}g  OU  Queijo minas: ${Math.round(20 * factor)}g</div>
+                        <div class="meal-item">• Mamão: ${Math.round(300 * factor)}g  OU  Banana: ${Math.round(200 * factor)}g</div>
+                        <div class="meal-item">• Uva: ${Math.round(100 * factor)}g  OU  Morango: ${Math.round(100 * factor)}g</div>
+                        <div class="meal-item">• Iogurte natural: ${Math.round(170 * factor)}g</div>
+                        <div class="meal-item">• Melancia: ${Math.round(150 * factor)}g a ${Math.round(200 * factor)}g  OU  Melão: ${Math.round(150 * factor)}g a ${Math.round(200 * factor)}g</div>
+                    </div>
+
+                    <div class="meal-section">
+                        <div class="meal-title">Almoço</div>
+                        <div class="meal-item">• Arroz: ${Math.round(150 * factor)}g  OU  Abóbora muranga: ${Math.round(200 * factor)}g  OU  Batata inglesa: ${Math.round(180 * factor)}g  OU  Batata doce: ${Math.round(180 * factor)}g  OU  Mandioca: ${Math.round(160 * factor)}g</div>
+                        <div class="meal-item">• Batata inglesa: ${Math.round(150 * factor)}g  OU  Abóbora muranga: ${Math.round(200 * factor)}g  OU  Batata doce: ${Math.round(150 * factor)}g  OU  Mandioca: ${Math.round(130 * factor)}g</div>
+                        <div class="meal-item">• Feijão: ${Math.round(100 * factor)}g  OU  Abóbora muranga: ${Math.round(130 * factor)}g  OU  Batata inglesa: ${Math.round(120 * factor)}g  OU  Batata doce: ${Math.round(120 * factor)}g  OU  Mandioca: ${Math.round(110 * factor)}g</div>
+                        <div class="meal-item">• Frango: ${Math.round(150 * factor)}g  OU  Carne de boi magra: ${Math.round(120 * factor)}g  OU  Tilápia: ${Math.round(150 * factor)}g</div>
+                        <div class="meal-item">• Beterraba: ${Math.round(50 * factor)}g a ${Math.round(80 * factor)}g (opcional)</div>
+                        <div class="meal-item">• Cenoura: ${Math.round(50 * factor)}g (opcional)</div>
+                        <div class="meal-item">• Tomate: ${Math.round(50 * factor)}g (opcional)</div>
+                    </div>
+
+                    <div class="meal-section">
+                        <div class="meal-title">Lanche da tarde</div>
+                        <div class="meal-item">• Tapioca: ${Math.round(100 * factor)}g  OU  Batata doce: ${Math.round(130 * factor)}g  OU  Batata inglesa: ${Math.round(130 * factor)}g  OU  Mandioca: ${Math.round(110 * factor)}g</div>
+                        <div class="meal-item">• Frango desfiado: ${Math.round(80 * factor)}g  OU  Carne de boi magra: ${Math.round(65 * factor)}g  OU  Tilápia: ${Math.round(80 * factor)}g</div>
+                        <div class="meal-item">• Requeijão light: ${Math.round(30 * factor)}g</div>
+                        <div class="meal-item">• Suco:</div>
+                        <div class="meal-item" style="padding-left: 30px;">• Beterraba: ${Math.round(150 * factor)}g</div>
+                        <div class="meal-item" style="padding-left: 30px;">• Melancia: ${Math.round(150 * factor)}g  OU  Melão: ${Math.round(150 * factor)}g</div>
+                        <div class="meal-item" style="padding-left: 30px;">• Morango: ${Math.round(100 * factor)}g</div>
+                        <div class="meal-item" style="padding-left: 30px;">• Limão: a gosto</div>
+                    </div>
+
+                    <div class="meal-section">
+                        <div class="meal-title">Jantar</div>
+                        <div class="meal-item">• Arroz: ${Math.round(150 * factor)}g  OU  Abóbora muranga: ${Math.round(200 * factor)}g  OU  Batata inglesa: ${Math.round(180 * factor)}g  OU  Batata doce: ${Math.round(180 * factor)}g  OU  Mandioca: ${Math.round(160 * factor)}g</div>
+                        <div class="meal-item">• Batata inglesa: ${Math.round(180 * factor)}g a ${Math.round(200 * factor)}g  OU  Abóbora muranga: ${Math.round(230 * factor)}g  OU  Batata doce: ${Math.round(210 * factor)}g  OU  Mandioca: ${Math.round(190 * factor)}g</div>
+                        <div class="meal-item">• Frango: ${Math.round(150 * factor)}g  OU  Carne de boi magra: ${Math.round(120 * factor)}g  OU  Tilápia: ${Math.round(150 * factor)}g</div>
+                        <div class="meal-item">• Cenoura: ${Math.round(50 * factor)}g (opcional)</div>
+                        <div class="meal-item">• Beterraba: ${Math.round(50 * factor)}g a ${Math.round(80 * factor)}g (opcional)</div>
+                        <div class="meal-item">• Tomate: ${Math.round(50 * factor)}g (opcional)</div>
+                    </div>
+
+                    <div class="observations">
+                        <h4>📌 OBSERVAÇÕES IMPORTANTES:</h4>
+                        <ul>
+                            <li>As opções com "OU" têm valores nutricionais similares</li>
+                            <li>Ajuste as porções conforme sua fome e saciedade</li>
+                            <li>Beba água ao longo do dia para atingir a meta de hidratação</li>
+                            <li>Tempere com ervas naturais, alho, cebola, limão e azeite</li>
+                            <li>Evite todos os alimentos industrializados durante o desafio</li>
+                            <li>Verduras e legumes podem ser consumidos à vontade</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="loading-msg" id="loadingMsg">Gerando PDF...</div>
+
+                <div class="share-buttons">
+                    <button class="btn-share" onclick="downloadPDF()" id="btnPDF">📥 Baixar PDF</button>
+                    <button class="btn-share" onclick="printDiet()">🖨️ Imprimir</button>
+                    <button class="btn-share" onclick="copyDiet()">📋 Copiar Texto</button>
+                </div>
+            `;
+
+            const dietContent = document.getElementById('dietContent');
+            dietContent.innerHTML = dietHTML;
+            dietContent.classList.add('show');
+            dietContent.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function downloadPDF() {
+            const button = document.getElementById('btnPDF');
+            const loadingMsg = document.getElementById('loadingMsg');
+
+            button.disabled = true;
+            button.textContent = 'Gerando...';
+            loadingMsg.classList.add('show');
+
+            const element = document.getElementById('pdfContent');
+            const opt = {
+                margin: 10,
+                filename: `Dieta_Desafio_Deserto_${userName.replace(/\s+/g, '_')}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2 },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            html2pdf().set(opt).from(element).save().then(() => {
+                button.disabled = false;
+                button.textContent = '📥 Baixar PDF';
+                loadingMsg.classList.remove('show');
+            }).catch(err => {
+                console.error('Erro ao gerar PDF:', err);
+                alert('Erro ao gerar PDF. Tente usar a opção Imprimir ou Copiar Texto.');
+                button.disabled = false;
+                button.textContent = '📥 Baixar PDF';
+                loadingMsg.classList.remove('show');
+            });
+        }
+
+        function printDiet() {
+            window.print();
+        }
+
+        function copyDiet() {
+            const dietText = generateDietText();
+
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(dietText).then(() => {
+                    alert('✅ Dieta copiada! Cole no WhatsApp, Email ou onde preferir.');
+                }).catch(() => {
+                    fallbackCopy(dietText);
+                });
+            } else {
+                fallbackCopy(dietText);
+            }
+        }
+
+        function fallbackCopy(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                alert('✅ Dieta copiada! Cole no WhatsApp, Email ou onde preferir.');
+            } catch (err) {
+                alert('❌ Não foi possível copiar. Tente usar a opção Imprimir.');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function generateDietText() {
+            const { targetCalories, proteinGrams, carbGrams, fatGrams, waterLiters } = calculatedData;
+            const factor = targetCalories / 2000;
+
+            return `🏜️ DESAFIO DESERTO 2026
+Dieta Diária Personalizada
+
+Nome: ${userName}
+Meta Diária: ${targetCalories} kcal
+Proteínas: ${proteinGrams}g | Carboidratos: ${carbGrams}g | Gorduras: ${fatGrams}g
+Hidratação: ${waterLiters} litros
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Pré-treino (corrida ou musculação)
+• Banana prata: ${Math.round(1 * factor)} ou ${Math.round(2 * factor)} unidades (conforme intensidade do treino)
+• Café preto sem açúcar
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Café da manhã
+• Tapioca: ${Math.round(100 * factor)}g
+• Ovos: ${Math.round(3 * factor)} unidades
+• Requeijão light: ${Math.round(20 * factor)}g
+• Mussarela: ${Math.round(15 * factor)}g  OU  Queijo minas: ${Math.round(20 * factor)}g
+• Mamão: ${Math.round(300 * factor)}g  OU  Banana: ${Math.round(200 * factor)}g
+• Uva: ${Math.round(100 * factor)}g  OU  Morango: ${Math.round(100 * factor)}g
+• Iogurte natural: ${Math.round(170 * factor)}g
+• Melancia: ${Math.round(150 * factor)}g a ${Math.round(200 * factor)}g  OU  Melão: ${Math.round(150 * factor)}g a ${Math.round(200 * factor)}g
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Almoço
+• Arroz: ${Math.round(150 * factor)}g
+• Batata inglesa: ${Math.round(150 * factor)}g
+• Feijão: ${Math.round(100 * factor)}g
+• Frango: ${Math.round(150 * factor)}g  OU  Carne de boi magra: ${Math.round(120 * factor)}g  OU  Tilápia: ${Math.round(150 * factor)}g
+• Beterraba: ${Math.round(50 * factor)}g a ${Math.round(80 * factor)}g (opcional)
+• Cenoura: ${Math.round(50 * factor)}g (opcional)
+• Tomate: ${Math.round(50 * factor)}g (opcional)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Lanche da tarde
+• Tapioca: ${Math.round(100 * factor)}g
+• Frango desfiado: ${Math.round(80 * factor)}g  OU  Carne de boi magra: ${Math.round(65 * factor)}g  OU  Tilápia: ${Math.round(80 * factor)}g
+• Requeijão light: ${Math.round(30 * factor)}g
+• Suco:
+  • Beterraba: ${Math.round(150 * factor)}g
+  • Melancia: ${Math.round(150 * factor)}g  OU  Melão: ${Math.round(150 * factor)}g
+  • Morango: ${Math.round(100 * factor)}g
+  • Limão: a gosto
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Jantar
+• Arroz: ${Math.round(150 * factor)}g
+• Batata inglesa: ${Math.round(180 * factor)}g a ${Math.round(200 * factor)}g
+• Frango: ${Math.round(150 * factor)}g  OU  Carne de boi magra: ${Math.round(120 * factor)}g  OU  Tilápia: ${Math.round(150 * factor)}g
+• Cenoura: ${Math.round(50 * factor)}g (opcional)
+• Beterraba: ${Math.round(50 * factor)}g a ${Math.round(80 * factor)}g (opcional)
+• Tomate: ${Math.round(50 * factor)}g (opcional)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📌 OBSERVAÇÕES IMPORTANTES:
+✓ As opções com "OU" têm valores nutricionais similares
+✓ Ajuste as porções conforme sua fome e saciedade
+✓ Beba água ao longo do dia
+✓ Tempere com ervas naturais, alho, cebola, limão e azeite
+✓ Evite industrializados
+✓ Verduras e legumes à vontade
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Desafio Deserto 2026`;
+        }
+    </script>
+</body>
+</html>
